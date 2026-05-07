@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Test de Orientación Técnica</title>
+
+<style>
+
+body{
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+    color:white;
+    margin:0;
+    text-align:center;
+}
+
+/* CONTENEDOR */
+
+.container{
+    max-width:700px;
+    margin:auto;
+    padding:20px;
+}
+
+/* TITULO */
+
+h1{
+    margin-bottom:10px;
+}
+
+/* PROGRESO */
+
+.progress{
+    width:100%;
+    height:10px;
+    background:#334155;
+    border-radius:10px;
+    overflow:hidden;
+    margin:20px 0;
+}
+
+.bar{
+    height:100%;
+    width:0%;
+    background:#22c55e;
+    transition:0.4s;
+}
+
+/* ANIMACION */
+
+.fade{
+    animation:fade 0.35s ease;
+}
+
+@keyframes fade{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* PREGUNTA */
+
+.question{
+    font-size:24px;
+    margin:40px 0;
+    min-height:70px;
+}
+
+/* BOTONES RESPUESTAS */
+
+.scale{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.scale button{
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:#334155;
+    color:white;
+    font-size:15px;
+    cursor:pointer;
+    transition:0.25s;
+}
+
+.scale button:hover{
+    background:#475569;
+    transform:scale(1.02);
+}
+
+/* BOTON SELECCIONADO */
+
+.selected{
+    background:#22c55e !important;
+    transform:scale(1.02);
+}
+
+/* BOTON ATRAS */
+
+.backBtn{
+    margin-top:20px;
+    padding:12px 20px;
+    border:none;
+    border-radius:10px;
+    background:#475569;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.backBtn:hover{
+    background:#64748b;
+}
+
+/* RESULTADO */
+
+.card{
+    background:#1e293b;
+    padding:25px;
+    border-radius:16px;
+    margin-top:20px;
+}
+
+/* GRAFICO */
+
+.barGraph{
+    width:100%;
+    height:38px;
+    display:flex;
+    overflow:hidden;
+    border-radius:12px;
+    margin:25px 0;
+}
+
+.hidro{
+    background:#3b82f6;
+    display:flex;
+    align-items:center;
+    padding-left:10px;
+    transition:1s;
+}
+
+.meca{
+    background:#f97316;
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    padding-right:10px;
+    transition:1s;
+}
+
+/* LISTA */
+
+ul{
+    text-align:left;
+    line-height:1.7;
+}
+
+/* BOTONES GENERALES */
+
+.btn{
+    margin-top:20px;
+    padding:12px 20px;
+    border:none;
+    border-radius:10px;
+    background:#22c55e;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.btn:hover{
+    transform:scale(1.03);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:700px){
+
+    .question{
+        font-size:20px;
+    }
+
+    .scale button{
+        font-size:14px;
+        padding:12px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Test de Orientación Técnica</h1>
+
+    <div class="progress">
+        <div class="bar" id="bar"></div>
+    </div>
+
+    <div id="quiz"></div>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+
+const preguntas = [
+
+{texto:'1. Se me hace fácil arreglar cosas simples en casa.',tipo:'m'},
+{texto:'2. Me da curiosidad saber de dónde viene la energía.',tipo:'h'},
+{texto:'3. Prefiero actividades prácticas antes que leer mucho.',tipo:'m'},
+{texto:'4. Me llama la atención el trabajo en industrias grandes.',tipo:'h'},
+{texto:'5. Cuando algo se rompe, intento entender qué pasó.',tipo:'m'},
+{texto:'6. Me interesa cómo funcionan los servicios como gas o electricidad.',tipo:'h'},
+{texto:'7. Disfruto usar herramientas o materiales para crear cosas.',tipo:'m'},
+{texto:'8. Me gustaría aprender sobre cómo se obtiene el combustible.',tipo:'h'},
+{texto:'9. Suelo observar cómo funcionan los objetos a mi alrededor.',tipo:'m'},
+{texto:'10. Me imagino trabajando en lugares relacionados con energía.',tipo:'h'},
+{texto:'11. Me gusta aprender haciendo pruebas o experimentos.',tipo:'m'},
+{texto:'12. Me interesa cómo trabajan las empresas energéticas.',tipo:'h'},
+{texto:'13. Armar cosas me parece entretenido.',tipo:'m'},
+{texto:'14. Me da curiosidad cómo se extraen recursos de la tierra.',tipo:'h'},
+{texto:'15. Prefiero resolver problemas antes que memorizar.',tipo:'m'},
+{texto:'16. Me interesa aprender sobre petróleo o gas.',tipo:'h'},
+{texto:'17. Me siento cómodo trabajando con objetos y herramientas.',tipo:'m'},
+{texto:'18. Me gustaría entender cómo funciona una fábrica.',tipo:'h'},
+{texto:'19. Tengo paciencia para trabajos manuales.',tipo:'m'},
+{texto:'20. Me interesa cómo se produce la energía que usamos.',tipo:'h'},
+{texto:'21. Disfruto construir o modificar cosas.',tipo:'m'},
+{texto:'22. Me llama la atención el mundo industrial.',tipo:'h'},
+{texto:'23. Me gusta descubrir por qué algo no funciona.',tipo:'m'},
+{texto:'24. Me interesa el cuidado del ambiente en industrias.',tipo:'h'},
+{texto:'25. Suelo aprender mejor practicando.',tipo:'m'},
+{texto:'26. Me gustaría trabajar en proyectos relacionados con energía.',tipo:'h'},
+{texto:'27. Me gusta entender cómo funcionan las máquinas.',tipo:'m'},
+{texto:'28. Me interesa cómo llega el combustible a distintos lugares.',tipo:'h'},
+{texto:'29. Trabajar con las manos no me molesta.',tipo:'m'},
+{texto:'30. Me llama la atención cómo funcionan las plantas industriales.',tipo:'h'},
+{texto:'31. Resolver fallas me parece interesante.',tipo:'m'},
+{texto:'32. Me interesa cómo se aprovechan los recursos naturales.',tipo:'h'},
+{texto:'33. Me entretiene desarmar objetos para ver cómo son.',tipo:'m'},
+{texto:'34. Me gustaría saber más sobre el mundo energético.',tipo:'h'},
+{texto:'35. Me siento cómodo usando herramientas básicas.',tipo:'m'},
+{texto:'36. Me interesa cómo funcionan los procesos industriales.',tipo:'h'},
+{texto:'37. Prefiero actividades dinámicas antes que solo teoría.',tipo:'m'},
+{texto:'38. Me llama la atención el trabajo relacionado con combustibles.',tipo:'h'},
+{texto:'39. Me gusta crear soluciones para problemas simples.',tipo:'m'},
+{texto:'40. Me interesa entender cómo se mueve la energía.',tipo:'h'},
+{texto:'41. Me resulta entretenido trabajar con piezas o materiales.',tipo:'m'},
+{texto:'42. Me gustaría conocer más sobre industrias energéticas.',tipo:'h'},
+{texto:'43. Aprendo rápido cuando veo cómo se hace algo.',tipo:'m'},
+{texto:'44. Me interesa cómo funcionan los sistemas de energía.',tipo:'h'},
+{texto:'45. Me gusta trabajar en actividades prácticas.',tipo:'m'},
+{texto:'46. Me llama la atención cómo se transforma el petróleo.',tipo:'h'},
+{texto:'47. Me siento motivado cuando tengo que resolver algo técnico.',tipo:'m'},
+{texto:'48. Me interesa saber cómo funcionan los pozos petroleros.',tipo:'h'},
+{texto:'49. Prefiero hacer cosas antes que solo observar.',tipo:'m'},
+{texto:'50. Me interesa aprender sobre recursos naturales y energía.',tipo:'h'},
+{texto:'51. Me gusta entender cómo funcionan motores o mecanismos.',tipo:'m'},
+{texto:'52. Me imagino trabajando en ambientes industriales.',tipo:'h'},
+{texto:'53. Suelo prestar atención a los detalles.',tipo:'m'},
+{texto:'54. Me interesa el futuro de la energía y la industria.',tipo:'h'},
+{texto:'55. Me gusta intentar reparar cosas por mi cuenta.',tipo:'m'},
+{texto:'56. Me llama la atención cómo funcionan las refinerías.',tipo:'h'},
+{texto:'57. Me siento cómodo aprendiendo cosas prácticas.',tipo:'m'},
+{texto:'58. Me interesa el trabajo relacionado con petróleo y gas.',tipo:'h'},
+{texto:'59. Me entretiene descubrir cómo están hechas las cosas.',tipo:'m'},
+{texto:'60. Me gustaría aprender más sobre producción de energía.',tipo:'h'},
+{texto:'61. Me gusta trabajar resolviendo problemas paso a paso.',tipo:'m'},
+{texto:'62. Me interesa cómo funcionan los lugares donde se produce energía.',tipo:'h'},
+{texto:'63. Me siento cómodo usando herramientas para construir o reparar.',tipo:'m'},
+{texto:'64. Me interesa conocer más sobre el mundo del gas y petróleo.',tipo:'h'},
+{texto:'65. Me gusta aprender observando cómo funcionan las máquinas.',tipo:'m'}
+
+];
+
+let index = 0;
+let respuestas = [];
+
+/* MOSTRAR PREGUNTA */
+
+function mostrarPregunta(){
+
+    const p = preguntas[index];
+    const actual = respuestas[index];
+
+    document.getElementById("quiz").innerHTML = `
+
+        <div class="fade">
+
+            <div class="question">
+                ${p.texto}
+            </div>
+
+            <div class="scale">
+
+                <button class="${actual===-2?'selected':''}"
+                onclick="responder(-2)">
+                Muy en desacuerdo
+                </button>
+
+                <button class="${actual===-1?'selected':''}"
+                onclick="responder(-1)">
+                En desacuerdo
+                </button>
+
+                <button class="${actual===0?'selected':''}"
+                onclick="responder(0)">
+                Neutral
+                </button>
+
+                <button class="${actual===1?'selected':''}"
+                onclick="responder(1)">
+                De acuerdo
+                </button>
+
+                <button class="${actual===2?'selected':''}"
+                onclick="responder(2)">
+                Muy de acuerdo
+                </button>
+
+            </div>
+
+            ${index > 0 ? `
+                <button class="backBtn" onclick="irAtras()">
+                    ⬅ Volver atrás
+                </button>
+            ` : ""}
+
+        </div>
+
+    `;
+
+    actualizarBarra();
+
+}
+
+/* RESPONDER */
+
+function responder(valor){
+
+    respuestas[index] = valor;
+
+    setTimeout(()=>{
+
+        index++;
+
+        if(index < preguntas.length){
+            mostrarPregunta();
+        }else{
+            calcularResultado();
+        }
+
+    },200);
+
+}
+
+/* VOLVER ATRAS */
+
+function irAtras(){
+
+    if(index > 0){
+
+        index--;
+
+        mostrarPregunta();
+
+    }
+
+}
+
+/* BARRA */
+
+function actualizarBarra(){
+
+    let progreso = (index / preguntas.length) * 100;
+
+    document.getElementById("bar").style.width =
+    progreso + "%";
+
+}
+
+/* RESULTADO */
+
+function calcularResultado(){
+
+    let hidro = 0;
+    let mecanica = 0;
+
+    preguntas.forEach((p,i)=>{
+
+        if(p.tipo === 'h'){
+            hidro += respuestas[i];
+        }else{
+            mecanica += respuestas[i];
+        }
+
+    });
+
+    let total = Math.abs(hidro) + Math.abs(mecanica);
+
+    let pH = Math.round((hidro / total) * 100);
+    let pM = 100 - pH;
+
+    let perfil = "";
+    let descripcion = "";
+    let fortalezas = [];
+
+    if(hidro > mecanica){
+
+        perfil = "HIDROCARBUROS ⛽";
+
+        descripcion = `
+        Tenés un perfil analítico, estratégico y orientado a procesos complejos.
+        Te interesa entender cómo funciona la energía, las industrias y los sistemas de producción.
+
+        👉 Este perfil suele destacarse en ambientes industriales,
+        control de procesos y sectores energéticos.
+        `;
+
+        fortalezas = [
+            "Pensamiento analítico",
+            "Interés por sistemas industriales",
+            "Curiosidad por la energía",
+            "Capacidad de observación",
+            "Interés en procesos complejos"
+        ];
+
+    }else{
+
+        perfil = "MECÁNICA ⚙️";
+
+        descripcion = `
+        Tenés un perfil práctico, resolutivo y orientado a la acción.
+        Aprendés mejor haciendo, manipulando herramientas y resolviendo problemas reales.
+
+        👉 Este perfil suele destacarse en talleres,
+        mantenimiento y resolución técnica práctica.
+        `;
+
+        fortalezas = [
+            "Capacidad práctica",
+            "Resolución de problemas",
+            "Interés técnico",
+            "Aprendizaje dinámico",
+            "Habilidad manual"
+        ];
+
+    }
+
+    const resultado = {
+
+        perfil,
+        pH,
+        pM,
+        fecha:new Date().toLocaleString()
+
+    };
+
+    localStorage.setItem(
+        "resultadoTest",
+        JSON.stringify(resultado)
+    );
+
+    document.getElementById("quiz").innerHTML = "";
+
+    document.getElementById("result").innerHTML = `
+
+        <div class="card fade">
+
+            <h2>${perfil}</h2>
+
+            <div class="barGraph">
+
+                <div class="hidro"
+                style="width:${pH}%">
+                ${pH}%
+                </div>
+
+                <div class="meca"
+                style="width:${pM}%">
+                ${pM}%
+                </div>
+
+            </div>
+
+            <p>${descripcion}</p>
+
+            <h3>🎯 Fortalezas detectadas:</h3>
+
+            <ul>
+                ${fortalezas.map(f => `<li>${f}</li>`).join("")}
+            </ul>
+
+            <button class="btn"
+            onclick="reiniciar()">
+            Repetir test
+            </button>
+
+        </div>
+
+    `;
+
+}
+
+/* REINICIAR */
+
+function reiniciar(){
+
+    index = 0;
+    respuestas = [];
+
+    document.getElementById("result").innerHTML = "";
+
+    mostrarPregunta();
+
+}
+
+/* CARGA */
+
+window.onload = ()=>{
+
+    const guardado =
+    localStorage.getItem("resultadoTest");
+
+    if(guardado){
+
+        const data = JSON.parse(guardado);
+
+        document.getElementById("result").innerHTML = `
+            <p>
+            Último resultado:
+            <strong>${data.perfil}</strong>
+            (${data.fecha})
+            </p>
+        `;
+
+    }
+
+    mostrarPregunta();
+
+};
+
+</script>
+
+</body>
+</html>
